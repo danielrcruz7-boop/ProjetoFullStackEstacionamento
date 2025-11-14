@@ -1,10 +1,12 @@
-console.log("App.js funcionando")
+console.log("App.js funcionando");
 
-const API = "http://localhost:3000/lerveiculos"
+const API = "http://localhost:3100/lerveiculos";
+const APIPagamento = "http://localhost:3100/atualizarpagamento";
+const APIDelete = "http://localhost:3100/deletarveiculo"; 
 
-async function carregar() {
+async function carregar(){
+    
     const res = await fetch(API);
-
     const dados = await res.json();
 
     const tabela = document.getElementById("tabela");
@@ -13,29 +15,53 @@ async function carregar() {
 
     console.log(dados)
 
-    dados.forEach((carro) =>{
-        tabela.innerHTML +=`
-    
-    <tr>
-        <td>${carro.id}</td>
-        <td>${carro.placa}</td>
-        <td>${carro.modelo}</td>
-        <td>${carro.pago ? "Sim" : "Não" }</td>
-    
-        <td>
-            <button onclick="pagar(${carro.id},${carro.pago})">    
-                PATCH ${carro.pago? '<span style="color:blue"> Cacelar </span>' : '<span style="color:green"> Pagar </span>'}
-            </button>
-        </td>
-    </tr>
-    `
-
-    async function pagar(id, pagoAtual){
-        console.log(id)
-        console.log(pagoAtual)
-
-    }
+    dados.forEach((Carro) => {
+        tabela.innerHTML += `
+        <tr>
+            <td>${Carro.id}</td>
+            <td>${Carro.placa}</td>
+            <td>${Carro.modelo}</td>
+            <td>${Carro.pago ? "Sim" : "Não"}</td>
+            <td> 
+                <button onclick="pagar(${Carro.id},${Carro.pago})">
+                    PATCH ${Carro.pago ? '<span style="color:blue">Cancelar</span>' : '<span style="color:green">Pagar</span>'}
+                </button>
+                 <button onclick="deletar(${Carro.id})" style="color:red">
+                    Excluir
+                </button>
+            </td>
+           
+        </tr>
+        `;
     });
 }
-/// Ao abrir a pagina, chama a função carregar
+
+async function pagar(id, pagoAtual){
+    console.log(id)
+    console.log(pagoAtual)
+    
+    await fetch(`${APIPagamento}/${id}`, {
+        method: "PATCH",
+        headers: {"Content-type" : "application/json"},
+        body: JSON.stringify({pago: !pagoAtual})  
+    })
+    carregar();
+}
+
+async function deletar(id) {
+    const confirmar = confirm(`Tem certeza que deseja excluir o veículo ID ${id}?`);
+    if (!confirmar) return;
+
+    console.log("Deletando veículo ID:", id);
+
+    await fetch(`${APIDelete}/${id}`, {
+        method: "DELETE",
+    });
+
+    carregar();
+}
+
+//******************************************* */
+//Ao abrir a página, chama a função carregar
+//******************************************* */
 carregar();
